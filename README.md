@@ -1,32 +1,53 @@
-# React + TypeScript + Vite
+# Focus Business Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Painel de gestão para espaços de coworking, com agendamento de profissionais e
+repasse direto do pagamento para quem atendeu — sem passar pelo caixa do espaço.
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Landing page** com apresentação do espaço, profissionais em destaque e depoimentos de clientes.
+- **Painel geral** (protegido por login) com visão da operação: ocupação de salas e estações,
+  receita do mês, agenda do dia, clientes ativos, avaliações e horários ociosos.
+- **Agendamento** com fluxo de 3 passos — escolher profissional, escolher horário e pagar,
+  com o valor sendo repassado diretamente para a conta do profissional.
 
-## React Compiler
+## Acesso ao painel
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+O painel geral fica atrás de uma tela de login. Para a demonstração, use:
 
-## Expanding the Oxlint configuration
+- **E-mail:** `admin@focushub.com`
+- **Senha:** `focus123`
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Como rodar
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Outros scripts disponíveis:
+
+```bash
+npm run build    # build de produção (type-check + vite build)
+npm run lint      # lint com oxlint
+npm run preview   # serve o build de produção localmente
+```
+
+## Stack
+
+- [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/) como build tool e dev server
+- [Recharts](https://recharts.org/) para os gráficos do painel
+- [Oxlint](https://oxc.rs/) para lint
+
+## Estrutura do projeto
+
+```
+src/
+  components/
+    auth/        # tela de login que protege o painel
+    booking/      # fluxo de agendamento (profissional → horário → pagamento)
+    landing/      # landing page pública
+    *.tsx         # widgets do painel geral
+  data/           # dados mockados (profissionais, salas, clientes, receita...)
+```
