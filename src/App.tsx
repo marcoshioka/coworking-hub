@@ -10,6 +10,7 @@ import { IdleHoursWidget } from './components/IdleHoursWidget'
 import { BookingFlow } from './components/booking/BookingFlow'
 import { LandingPage } from './components/landing/LandingPage'
 import { LoginGate } from './components/auth/LoginGate'
+import { isEmailAllowed } from './components/auth/googleAuth'
 
 type View = 'home' | 'dashboard' | 'booking'
 
@@ -19,13 +20,17 @@ const titles: Record<View, string> = {
   booking: ' — Agendamento',
 }
 
-const AUTH_KEY = 'focus-hub-authenticated'
+const AUTH_EMAIL_KEY = 'focus-hub-authenticated-email'
+
+function storedEmail(): string | null {
+  const email = sessionStorage.getItem(AUTH_EMAIL_KEY)
+  return email && isEmailAllowed(email) ? email : null
+}
 
 function App() {
   const [view, setView] = useState<View>('home')
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => sessionStorage.getItem(AUTH_KEY) === 'true',
-  )
+  const [authenticatedEmail, setAuthenticatedEmail] = useState<string | null>(storedEmail)
+  const isAuthenticated = authenticatedEmail !== null
 
   if (view === 'home') {
     return <LandingPage view={view} onNavigate={setView} />
@@ -34,9 +39,9 @@ function App() {
   if (view === 'dashboard' && !isAuthenticated) {
     return (
       <LoginGate
-        onLogin={() => {
-          sessionStorage.setItem(AUTH_KEY, 'true')
-          setIsAuthenticated(true)
+        onLogin={(email) => {
+          sessionStorage.setItem(AUTH_EMAIL_KEY, email)
+          setAuthenticatedEmail(email)
         }}
         onBack={() => setView('home')}
       />
@@ -44,8 +49,8 @@ function App() {
   }
 
   function handleLogout() {
-    sessionStorage.removeItem(AUTH_KEY)
-    setIsAuthenticated(false)
+    sessionStorage.removeItem(AUTH_EMAIL_KEY)
+    setAuthenticatedEmail(null)
     setView('home')
   }
 

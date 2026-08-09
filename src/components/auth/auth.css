@@ -44,34 +44,17 @@
   line-height: 1.5;
 }
 
-.login-form {
+.login-google {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
 }
 
-.login-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.login-field input {
-  font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-primary);
-  background: var(--page-plane);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-
-.login-field input:focus {
-  outline: none;
-  border-color: var(--series-1);
+.login-google-loading {
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .login-error {
@@ -81,13 +64,4 @@
   border: 1px solid color-mix(in srgb, var(--status-critical) 30%, transparent);
   border-radius: 8px;
   padding: 8px 12px;
-}
-
-.login-hint {
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.6;
-  text-align: center;
-  border-top: 1px solid var(--gridline);
-  padding-top: 16px;
 }

@@ -1,30 +1,78 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './auth.css'
+import { decodeGoogleCredential, isEmailAllowed, loadGoogleScript, type GoogleCredentialResponse } from './googleAuth'
 
 interface LoginGateProps {
-  onLogin: () => void
+  onLogin: (email: string) => void
   onBack: () => void
 }
 
-const DEMO_EMAIL = 'admin@focushub.com'
-const DEMO_PASSWORD = 'focus123'
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 export function LoginGate({ onLogin, onBack }: LoginGateProps) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const buttonRef = useRef<HTMLDivElement>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState('')
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-
-    if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
-      setError('')
-      onLogin()
+  useEffect(() => {
+    if (!clientId) {
+      setStatus('error')
+      setError('Login com Google não configurado (defina VITE_GOOGLE_CLIENT_ID).')
       return
     }
 
-    setError('E-mail ou senha incorretos.')
-  }
+    let cancelled = false
+
+    function handleCredentialResponse(response: GoogleCredentialResponse) {
+      const user = decodeGoogleCredential(response.credential)
+
+      if (!user) {
+        setError('Não foi possível validar sua conta Google. Tente novamente.')
+        return
+      }
+
+      if (!isEmailAllowed(user.email)) {
+        setError(`A conta ${user.email} não tem acesso ao painel.`)
+        return
+      }
+
+      setError('')
+      onLogin(user.email)
+    }
+
+    loadGoogleScript()
+      .then(() => {
+        if (cancelled || !window.google) return
+
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleCredentialResponse,
+        })
+
+        if (buttonRef.current) {
+          window.google.accounts.id.renderButton(buttonRef.current, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'pill',
+            width: 300,
+          })
+        }
+
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStatus('error')
+          setError('Não foi possível carregar o login do Google. Verifique sua conexão.')
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [onLogin])
 
   return (
     <div className="login-screen">
@@ -34,42 +82,15 @@ export function LoginGate({ onLogin, onBack }: LoginGateProps) {
         <div className="login-head">
           <div className="modern-logo-mark" />
           <h1>Entrar no painel</h1>
-          <p>Acesse o painel de gestão do espaço com sua conta de administrador.</p>
+          <p>Acesso restrito à administração do espaço. Entre com uma conta Google autorizada.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <label className="login-field">
-            <span>E-mail</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@focushub.com"
-              autoComplete="username"
-              required
-            />
-          </label>
-
-          <label className="login-field">
-            <span>Senha</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-
-          {error && <div className="login-error">{error}</div>}
-
-          <button type="submit" className="pay-button">Entrar</button>
-        </form>
-
-        <div className="login-hint">
-          Demonstração: use <strong>{DEMO_EMAIL}</strong> e senha <strong>{DEMO_PASSWORD}</strong>
+        <div className="login-google">
+          <div ref={buttonRef} />
+          {status === 'loading' && <span className="login-google-loading">Carregando…</span>}
         </div>
+
+        {error && <div className="login-error">{error}</div>}
       </div>
     </div>
   )

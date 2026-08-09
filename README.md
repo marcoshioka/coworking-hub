@@ -13,10 +13,22 @@ repasse direto do pagamento para quem atendeu — sem passar pelo caixa do espa�
 
 ## Acesso ao painel
 
-O painel geral fica atrás de uma tela de login. Para a demonstração, use:
+O painel geral fica atrás de um login com Google, restrito às contas cadastradas em
+`ALLOWED_EMAILS` ([src/components/auth/googleAuth.ts](src/components/auth/googleAuth.ts)).
+Qualquer outra conta Google consegue autenticar, mas o acesso ao painel é negado.
 
-- **E-mail:** `admin@focushub.com`
-- **Senha:** `focus123`
+Essa checagem acontece no navegador (o app não tem backend), então serve para restringir
+o acesso casual — não é uma barreira de segurança contra alguém alterando o código do app.
+
+### Configurar o login com Google
+
+1. Crie um **OAuth Client ID** em [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials)
+   (tipo "Web application"), autorizando as origens que vão rodar o app
+   (ex.: `http://localhost:5173` em dev e o domínio de produção).
+2. Copie `.env.example` para `.env.local` e cole o Client ID em `VITE_GOOGLE_CLIENT_ID`.
+3. Reinicie o `npm run dev` se ele já estiver rodando.
+
+Sem essa variável configurada, a tela de login exibe um aviso e o botão de entrar não aparece.
 
 ## Como rodar
 
